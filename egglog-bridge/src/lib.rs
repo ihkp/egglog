@@ -661,6 +661,11 @@ impl EGraph {
         &self.action_registry
     }
 
+    /// Make the next run of `rule` match every row, as it does for a new rule.
+    pub fn reset_rule(&mut self, rule: RuleId) {
+        self.rules[rule].last_run_at = Timestamp::new(0);
+    }
+
     /// Run the given rules for one iteration and return its report.
     ///
     /// `context` is visible to any external function the rules reach; pass
@@ -1606,11 +1611,21 @@ impl TableAction {
         &self,
         state: &ExecutionState,
         value: Value,
+        f: impl FnMut(ScanEntry<'_>),
+    ) {
+        self.for_each_column_value(state, self.input_arity(), value, f);
+    }
+
+    /// Call `f` on each row whose column `col` is `value`.
+    pub fn for_each_column_value(
+        &self,
+        state: &ExecutionState,
+        col: usize,
+        value: Value,
         mut f: impl FnMut(ScanEntry<'_>),
     ) {
         let schema_math = self.table_math;
-        let output_col = ColumnId::from_usize(self.input_arity());
-        state.for_each_matching_col(self.table, output_col, value, |row| {
+        state.for_each_matching_col(self.table, ColumnId::from_usize(col), value, |row| {
             let subsumed = schema_math.subsume && row[schema_math.subsume_col()] == SUBSUMED;
             f(ScanEntry {
                 vals: &row[0..schema_math.func_cols],

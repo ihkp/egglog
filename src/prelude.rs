@@ -845,6 +845,9 @@ pub trait BaseSort: Any + Send + Sync + Debug {
     fn name(&self) -> &str;
     fn register_primitives(&self, _eg: &mut EGraph) {}
     fn reconstruct_termdag(&self, _: &BaseValues, _: Value, _: &mut TermDag) -> TermId;
+    fn value_order(&self) -> Option<ValueOrder> {
+        None
+    }
 
     fn to_arcsort(self) -> ArcSort
     where
@@ -880,6 +883,10 @@ impl<T: BaseSort> Sort for BaseSortImpl<T> {
 
     fn register_primitives(self: Arc<Self>, eg: &mut EGraph) {
         self.0.register_primitives(eg)
+    }
+
+    fn value_order(&self) -> Option<ValueOrder> {
+        self.0.value_order()
     }
 
     /// Reconstruct a leaf base value in a TermDag

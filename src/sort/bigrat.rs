@@ -13,6 +13,10 @@ pub struct BigRatSort;
 impl BaseSort for BigRatSort {
     type Base = Q;
 
+    fn value_order(&self) -> Option<ValueOrder> {
+        Some(order_by::<Q>())
+    }
+
     fn name(&self) -> &str {
         "BigRat"
     }

@@ -20,6 +20,10 @@ pub struct I64Sort;
 impl BaseSort for I64Sort {
     type Base = i64;
 
+    fn value_order(&self) -> Option<ValueOrder> {
+        Some(order_by::<i64>())
+    }
+
     fn name(&self) -> &str {
         "i64"
     }

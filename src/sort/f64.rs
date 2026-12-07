@@ -11,6 +11,10 @@ pub struct F64Sort;
 impl BaseSort for F64Sort {
     type Base = F;
 
+    fn value_order(&self) -> Option<ValueOrder> {
+        Some(order_by::<F>())
+    }
+
     fn name(&self) -> &str {
         "f64"
     }

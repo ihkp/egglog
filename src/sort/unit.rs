@@ -6,6 +6,10 @@ pub struct UnitSort;
 impl BaseSort for UnitSort {
     type Base = ();
 
+    fn value_order(&self) -> Option<ValueOrder> {
+        Some(order_by::<()>())
+    }
+
     fn name(&self) -> &str {
         "Unit"
     }

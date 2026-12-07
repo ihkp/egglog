@@ -73,6 +73,11 @@ impl SpecializedPrimitive {
         })
     }
 
+    /// The external function IDs of this primitive, one for each context it is valid in.
+    pub(crate) fn external_ids(&self) -> impl Iterator<Item = ExternalFunctionId> + '_ {
+        self.prim_with_id.context_ids.values().flatten().copied()
+    }
+
     /// Get the validator function of this primitive, if any
     pub fn validator(&self) -> Option<&PrimitiveValidator> {
         self.prim_with_id.validator.as_ref()

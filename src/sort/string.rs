@@ -6,6 +6,10 @@ pub struct StringSort;
 impl BaseSort for StringSort {
     type Base = S;
 
+    fn value_order(&self) -> Option<ValueOrder> {
+        Some(order_by::<S>())
+    }
+
     fn name(&self) -> &str {
         "String"
     }

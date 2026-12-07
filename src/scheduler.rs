@@ -268,6 +268,7 @@ impl EGraph {
             Ok(())
         }
 
+        crate::aggregate::check_run(self, ruleset)?;
         let mut rules = Vec::new();
         let rulesets = std::mem::take(&mut self.rulesets);
         let collected = collect_rules(ruleset, &rulesets, &mut rules);

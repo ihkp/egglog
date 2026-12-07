@@ -6,6 +6,10 @@ pub struct BigIntSort;
 impl BaseSort for BigIntSort {
     type Base = Z;
 
+    fn value_order(&self) -> Option<ValueOrder> {
+        Some(order_by::<Z>())
+    }
+
     fn name(&self) -> &str {
         "BigInt"
     }

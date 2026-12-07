@@ -166,6 +166,8 @@ pub struct PrimitiveWithId {
     /// its own backend id so higher-order dispatch can still recover the
     /// application context at runtime.
     pub(crate) context_ids: EnumMap<Context, Option<ExternalFunctionId>>,
+    /// Whether `unstable-fn` may wrap this primitive in a function value.
+    pub(crate) wrappable: bool,
 }
 
 impl PrimitiveWithId {
@@ -375,6 +377,7 @@ impl EGraph {
                 primitive,
                 validator,
                 context_ids,
+                wrappable: true,
             });
     }
 }
@@ -1117,6 +1120,11 @@ impl TypeInfo {
 
     pub fn get_prims(&self, sym: &str) -> Option<&[PrimitiveWithId]> {
         self.primitives.get(sym).map(Vec::as_slice)
+    }
+
+    /// The primitive registered last under `sym`.
+    pub(crate) fn last_prim_mut(&mut self, sym: &str) -> Option<&mut PrimitiveWithId> {
+        self.primitives.get_mut(sym).and_then(|p| p.last_mut())
     }
 
     pub fn is_primitive(&self, sym: &str) -> bool {

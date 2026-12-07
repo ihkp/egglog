@@ -1,4 +1,5 @@
 #![doc = include_str!("lib.md")]
+pub mod aggregate;
 pub mod api;
 pub mod ast;
 #[cfg(feature = "bin")]
@@ -1168,6 +1169,7 @@ impl EGraph {
             }
         }
 
+        aggregate::check_run(self, ruleset)?;
         let mut rule_ids = Vec::new();
         collect_rule_ids(ruleset, &self.rulesets, &mut rule_ids);
 
@@ -2692,6 +2694,11 @@ fn resolve_function_container_target_with_context(
             .iter()
             .filter(|primitive| primitive.accept(&signature, type_info))
             .collect();
+        if candidates.iter().any(|primitive| !primitive.wrappable) {
+            return Err(Error::BackendError(format!(
+                "{span}\n`unstable-fn` cannot wrap the primitive `{name}`"
+            )));
+        }
         let mut ambiguous_ctx = None;
         let context_ids = enum_map::EnumMap::from_fn(|runtime_ctx| {
             let mut ids = candidates
@@ -3013,6 +3020,8 @@ pub enum Error {
     CombinedRulesetError(String, Span),
     #[error("{0}")]
     BackendError(String),
+    #[error("{1}\n{0}")]
+    AggregateError(String, Span),
     #[error("{0}\nTried to pop too much")]
     Pop(Span),
     #[error("{0}\nCommand should have failed.")]

@@ -2,6 +2,7 @@
 
 ## [Unreleased] - ReleaseDate
 
+- Add `(aggregate Name Source n Out)`, a primitive that collects the rows of `Source` with a given key of `n` columns into a `Set` or an ordered `Vec`, and `(run-stratified R)`, which runs the strata of `R` so that each aggregate and each lookup in a rule's actions reads a complete table. It rejects a cycle through such a read, and each run matches the rules that make one against every row again. No column of `Source` can hold a term of an eq sort or a function value, `unstable-fn` cannot wrap an aggregate, and a run rejects a rule that sets a function whose `:merge` calls one. `Sort::value_order` gives the order of a `Vec` aggregate. Register both commands with `aggregate::add_commands`.
 - Tree extraction materializes each reachable table once and re-relaxes only the rows whose children improved (from #956). Costs, chronological tie-breaking and extracted terms are unchanged.
 - Index construction skips constant radix digits and uses wider digits for larger inputs when they reduce the pass count, preserving row order within each key.
 - Table rebuilds only go incremental when the reverse index is warm enough to be cheaper than a full scan, and repeated sparse full scans eventually warm a cold index. Tables with more than 100 rows (previously 10,000) are eligible. `math-microbenchmark` runs about 20% faster and the eggcc benchmarks 5–25% faster.

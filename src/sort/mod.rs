@@ -122,6 +122,12 @@ pub trait Sort: Any + Send + Sync + Debug {
         let _ = eg;
     }
 
+    /// The total order of this sort's values, or `None` for a sort without
+    /// one. A `vec` aggregate sorts its rows by it (see [`crate::aggregate`]).
+    fn value_order(&self) -> Option<ValueOrder> {
+        None
+    }
+
     /// Reconstruct a container value in a TermDag
     fn reconstruct_termdag_container(
         &self,
@@ -167,6 +173,14 @@ pub trait Presort {
 }
 
 pub type MkSort = fn(&mut TypeInfo, String, &[Expr], Span) -> Result<ArcSort, TypeError>;
+
+/// A total order on the values of one sort.
+pub type ValueOrder = Arc<dyn Fn(&BaseValues, Value, Value) -> std::cmp::Ordering + Send + Sync>;
+
+/// The order of a base sort whose Rust type is `T`, by `T`'s [`Ord`].
+pub fn order_by<T: BaseValue + Ord>() -> ValueOrder {
+    Arc::new(|values, a, b| values.unwrap::<T>(a).cmp(&values.unwrap::<T>(b)))
+}
 
 #[derive(Debug)]
 pub struct EqSort {

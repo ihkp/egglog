@@ -6,6 +6,10 @@ pub struct BoolSort;
 impl BaseSort for BoolSort {
     type Base = bool;
 
+    fn value_order(&self) -> Option<ValueOrder> {
+        Some(order_by::<bool>())
+    }
+
     fn name(&self) -> &str {
         "bool"
     }
